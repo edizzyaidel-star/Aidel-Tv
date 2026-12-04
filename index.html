@@ -44,10 +44,10 @@ footer{border-top:1px solid var(--border);padding:38px 5%;color:#777;text-align:
 <div id="sections">
 <section class="section" id="trending"><div class="section-heading"><button class="section-title-button" type="button" data-category="trending"><h2>Trending Movies & Series</h2><span class="tag">Hot This Week</span></button><span class="tag">Tap to view all →</span></div><div class="movie-row" id="trendingRow"><div class="status">Loading...</div></div></section>
 <section class="section" id="nollywood"><div class="section-heading"><button class="section-title-button" type="button" data-category="nollywood"><h2>Nollywood Movies</h2><span class="tag">Made in Nigeria</span></button><span class="tag">Tap to view all →</span></div><div class="movie-row" id="nollywoodRow"><div class="status">Loading...</div></div></section>
-<section class="section" id="action"><div class="section-heading"><h2>Action & Adventure</h2><span class="tag">Non-stop Action</span></div><div class="movie-row" id="actionRow"><div class="status">Loading...</div></div></section>
-<section class="section" id="comedy"><div class="section-heading"><h2>Comedy</h2><span class="tag">Time to Laugh</span></div><div class="movie-row" id="comedyRow"><div class="status">Loading...</div></div></section>
+<section class="section" id="action"><div class="section-heading"><button class="section-title-button" type="button" data-category="action"><h2>Action & Adventure</h2><span class="tag">Non-stop Action</span></button><span class="tag">Tap to view all →</span></div><div class="movie-row" id="actionRow"><div class="status">Loading...</div></div></section>
+<section class="section" id="comedy"><div class="section-heading"><button class="section-title-button" type="button" data-category="comedy"><h2>Comedy</h2><span class="tag">Time to Laugh</span></button><span class="tag">Tap to view all →</span></div><div class="movie-row" id="comedyRow"><div class="status">Loading...</div></div></section>
 <section class="section" id="series"><div class="section-heading"><button class="section-title-button" type="button" data-category="series"><h2>Popular TV Series</h2><span class="tag">Top Series</span></button><span class="tag">Tap to view all →</span></div><div class="movie-row" id="seriesRow"><div class="status">Loading...</div></div></section>
-<section class="section" id="topRated"><div class="section-heading"><h2>Top Rated Movies</h2><span class="tag">Viewer Favourites</span></div><div class="movie-row" id="topRatedRow"><div class="status">Loading...</div></div></section>
+<section class="section" id="topRated"><div class="section-heading"><button class="section-title-button" type="button" data-category="topRated"><h2>Top Rated Movies</h2><span class="tag">Viewer Favourites</span></button><span class="tag">Tap to view all →</span></div><div class="movie-row" id="topRatedRow"><div class="status">Loading...</div></div></section>
 <section class="section" id="genreSection"><div class="section-heading"><div><h2>Explore by Genre</h2><p style="color:#888;font-size:12px;margin-top:5px">Choose a genre to discover more movies.</p></div><span class="tag">FIND YOUR FAVOURITE</span></div><div class="genre-list" id="genreList"><div class="status">Loading genres...</div></div></section>
 </div>
 <section id="genrePage"><div class="genre-page-top"><div><span class="tag">EXPLORE AIDEL TV</span><h2 id="genrePageTitle">Movies</h2><p id="genrePageSubtitle" style="color:#999;font-size:12px;margin-top:5px">Browse movies by genre.</p></div><button class="genre-back" id="genreBackButton">← Back to Home</button></div><div id="genreStatus"></div><div id="genreGrid"></div><div class="genre-pagination" id="genrePagination"></div><div class="genre-page-info" id="genrePageInfo"></div></section>
@@ -79,7 +79,7 @@ const FALLBACK_POSTER = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent
 const AVATAR_FILE = "Series/246/Season-3./S03E01.Mp4";
 const AVATAR_URL = SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/" + AVATAR_FILE.split("/").map(encodeURIComponent).join("/");
 const STATE_KEY = "aidel_view_state_v2";
-const GENRE_PAGE_SIZE = 6, TMDB_PAGE_SIZE = 20, TMDB_MAX_PAGES = 500;
+const GENRE_PAGE_SIZE = 9, TMDB_PAGE_SIZE = 20, TMDB_MAX_PAGES = 500;
 let heroMovies=[], currentHeroIndex=0, heroInterval=null, currentDetails=null;
 let activeSearchRequest=0, detailRequest=0, genreList=[], currentGenre=null, currentGenrePage=1, genreRequest=0, currentBrowseCategory=null;
 let detailHistoryActive=false;
@@ -191,7 +191,7 @@ function renderHeroSlides(movies){
 function goToHeroSlide(index){const slides=document.querySelectorAll(".hero-slide"),dots=document.querySelectorAll(".hero-dot");if(!slides.length)return;currentHeroIndex=(index+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle("active",i===currentHeroIndex));dots.forEach((d,i)=>d.classList.toggle("active",i===currentHeroIndex))}
 function startHeroInterval(){clearInterval(heroInterval);if($("heroSection").style.display==="none"||$("searchResults").classList.contains("active")||$("genrePage").classList.contains("active"))return;heroInterval=setInterval(()=>goToHeroSlide(currentHeroIndex+1),5500)}
 async function loadHero(){try{const d=await tmdb("/trending/all/week");renderHeroSlides((d.results||[]).filter(x=>x.media_type!=="person"&&(x.backdrop_path||x.poster_path)))}catch(e){console.error("Hero slider",e)}}
-async function loadHome(){await Promise.all([loadHero(),loadSection("trendingRow","/trending/all/week",{},"all"),loadSection("nollywoodRow","/discover/movie",{with_origin_country:"NG",sort_by:"popularity.desc",include_adult:"false"}),loadSection("actionRow","/discover/movie",{with_genres:"28",sort_by:"popularity.desc",include_adult:"false"}),loadSection("comedyRow","/discover/movie",{with_genres:"35",sort_by:"popularity.desc",include_adult:"false"}),loadSection("seriesRow","/tv/popular",{},"tv"),loadSection("topRatedRow","/movie/top_rated",{include_adult:"false"})])}
+async function loadHome(){await Promise.all([loadHero(),loadSection("trendingRow","/trending/all/week",{},"all"),loadSection("nollywoodRow","/discover/movie",{with_origin_country:"NG",sort_by:"popularity.desc",include_adult:"false"}),loadSection("actionRow","/discover/movie",{with_genres:"28|12",sort_by:"popularity.desc",include_adult:"false","vote_count.gte":10,page:1}),loadSection("comedyRow","/discover/movie",{with_genres:"35",sort_by:"popularity.desc",include_adult:"false","vote_count.gte":10,page:1}),loadSection("seriesRow","/tv/popular",{},"tv"),loadSection("topRatedRow","/movie/top_rated",{include_adult:"false"})])}
 
 /* GENRES */
 async function loadGenres(){
@@ -202,7 +202,10 @@ function openGenre(id){currentBrowseCategory=null;const genre=genreList.find(g=>
 const BROWSE_CATEGORIES={
  trending:{title:"Trending Movies & Series",subtitle:"Popular movies and series trending this week.",path:"/trending/all/week",media:"all",params:{}},
  nollywood:{title:"Nollywood Movies",subtitle:"Explore popular movies from Nigeria.",path:"/discover/movie",media:"movie",params:{with_origin_country:"NG",sort_by:"popularity.desc",include_adult:"false"}},
- series:{title:"Popular TV Series",subtitle:"Explore popular television series.",path:"/tv/popular",media:"tv",params:{}}
+ series:{title:"Popular TV Series",subtitle:"Explore popular television series.",path:"/tv/popular",media:"tv",params:{}},
+ action:{title:"Action & Adventure",subtitle:"Explore popular action and adventure movies.",path:"/discover/movie",media:"movie",params:{with_genres:"28|12",sort_by:"popularity.desc",include_adult:"false","vote_count.gte":10}},
+ comedy:{title:"Comedy Movies",subtitle:"Explore popular comedy movies.",path:"/discover/movie",media:"movie",params:{with_genres:"35",sort_by:"popularity.desc",include_adult:"false","vote_count.gte":10}},
+ topRated:{title:"Top Rated Movies",subtitle:"Explore the highest-rated movies.",path:"/movie/top_rated",media:"movie",params:{include_adult:"false"}}
 };
 async function fetchCategoryPageItems(category,page,isCurrent){
  const start=(page-1)*GENRE_PAGE_SIZE,apiPage=Math.floor(start/TMDB_PAGE_SIZE)+1,offset=start%TMDB_PAGE_SIZE;
